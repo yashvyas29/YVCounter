@@ -239,12 +239,10 @@ class GoogleDrive {
     ga.DriveApi driveApi,
   ) async {
     try {
-      ga.Media file =
-          await driveApi.files.get(
-                fileId,
-                downloadOptions: ga.DownloadOptions.fullMedia,
-              )
-              as ga.Media;
+      ga.Media file = await driveApi.files.get(
+        fileId,
+        downloadOptions: ga.DownloadOptions.fullMedia,
+      ) as ga.Media;
       List<int> dataStore = [];
       final completer = Completer<File>();
       file.stream.listen(

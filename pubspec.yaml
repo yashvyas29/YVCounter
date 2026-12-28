@@ -42,8 +42,8 @@ dependencies:
 
   flutter_beep:
     git:
-      url: https://github.com/yashvyas29/flutter_beep
-      ref: feature/flutter-gradle-dependencies-upgrade
+      url: https://github.com/clementperineau/flutter_beep
+      ref: fix/agp9-spm
 
   flutter_image_compress: ^2.5.2
 
@@ -57,16 +57,16 @@ dependencies:
 
   graphview: ^1.5.1
   http: ^1.7.0
-  image_cropper: ^14.1.0 # ^12.2.1
+  image_cropper: ^14.1.0
   image_picker: ^1.2.4
   intl: ^0.20.3
   material_ui: ^1.14.0
-  path: ^1.9.1 # 1.9.0
+  path: ^1.9.1
   path_provider: ^2.1.7
   provider: ^6.1.6
   shared_preferences: ^2.5.6
   sqflite: ^2.4.8
-  vector_math: ^2.4.4 # ^2.2.0
+  vector_math: ^2.4.4
   widget_zoom: ^0.0.4
   zoom_pinch_overlay: ^1.4.3
 

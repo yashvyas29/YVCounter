@@ -34,3 +34,9 @@ import UIKit
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 }
+
+extension AppDelegate: FlutterImplicitEngineDelegate {
+    func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+        GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    }
+}

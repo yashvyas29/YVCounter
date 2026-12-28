@@ -282,9 +282,9 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "feature/flutter-gradle-dependencies-upgrade"
-      resolved-ref: "60840e307314527fad3372533b2aad1c61d3bb67"
-      url: "https://github.com/yashvyas29/flutter_beep"
+      ref: "fix/agp9-spm"
+      resolved-ref: f5f0c0453d0edb2610adb1bf9ee3fae126ee580d
+      url: "https://github.com/clementperineau/flutter_beep"
     source: git
     version: "1.1.0"
   flutter_image_compress:

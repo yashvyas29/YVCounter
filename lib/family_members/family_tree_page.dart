@@ -661,9 +661,8 @@ class _FamilyTreePageState extends State<FamilyTreePage> {
                       debugPrint("Delete for $value pressed.");
                       showDeleteConfirmationDialog(
                         context,
-                        AppLocalizations.of(
-                          context,
-                        ).deleteConfirmation(name: value),
+                        AppLocalizations.of(context)
+                            .deleteConfirmation(name: value),
                         () async {
                           setState(() {
                             _removeNodeFromData(node);
