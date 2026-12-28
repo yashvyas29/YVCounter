@@ -262,7 +262,7 @@ class GoogleDrive {
           completer.completeError(error);
         },
       );
-      return completer.future;
+      return await completer.future;
     } catch (error) {
       return Future.error(error);
     }
@@ -304,7 +304,7 @@ class GoogleDrive {
       if (fileId == null || fileId.isEmpty) {
         const error = "File not found";
         debugPrint(error);
-        return Future.error(error);
+        return await Future.error(error);
       } else {
         return fileId;
       }

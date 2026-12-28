@@ -57,8 +57,8 @@ class MalaJapExcelFileHandler {
   }
 
   Future<void> saveExcel(
-    final Future<void> Function() onSuccess,
-    final void Function(String) onFailure,
+    Future<void> Function() onSuccess,
+    void Function(String) onFailure,
   ) async {
     final Excel excel = await _createExcel();
     if (kIsWeb) {
@@ -83,8 +83,8 @@ class MalaJapExcelFileHandler {
   }
 
   Future<void> createAndSaveExcelOnDesktop(
-    final Future<void> Function() onSuccess,
-    final void Function(String) onFailure,
+    Future<void> Function() onSuccess,
+    void Function(String) onFailure,
   ) async {
     final Excel excel = await _createExcel();
     List<int>? fileBytes = excel.save();
@@ -93,9 +93,10 @@ class MalaJapExcelFileHandler {
         const fileName = 'malas.xlsx';
         final filePath = await FilePicker.saveFile(
           fileName: fileName,
-          type: FileType.custom,
-          allowedExtensions: ['xlsx'],
           bytes: Uint8List.fromList(fileBytes),
+          darwinOptions: const DarwinOptions(saveExtensions: ['xlsx']),
+          windowsOptions: const WindowsOptions(saveExtensions: ['xlsx']),
+          linuxOptions: const LinuxOptions(saveExtensions: ['xlsx']),
         );
         /*
         final filePath = await FlutterFileSaver().writeFileAsBytes(

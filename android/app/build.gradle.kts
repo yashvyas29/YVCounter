@@ -31,11 +31,11 @@ require(detStorePassword != null) { "storePassword not found in key.properties f
 android {
     namespace = "com.yash.YVCounter"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.0.12077973" // flutter.ndkVersion
+    ndkVersion = flutter.ndkVersion // "27.0.12077973"
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_24
-        targetCompatibility = JavaVersion.VERSION_24
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
     buildFeatures {
@@ -123,7 +123,7 @@ flutter {
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_24)
+        jvmTarget.set(JvmTarget.JVM_21)
         freeCompilerArgs.addAll(
             listOf(
                 "-Xjvm-default=all",

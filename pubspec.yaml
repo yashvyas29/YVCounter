@@ -20,8 +20,8 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+6
 
 environment:
-  sdk: ^3.11.1
-  flutter: 3.41.4
+  sdk: ^3.14.0
+  flutter: 3.50.1
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -30,12 +30,12 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
-  crop_your_image: ^2.0.0
-  cupertino_icons: ^1.0.9
+  crop_your_image: ^2.0.1
+  cupertino_icons: ^2.0.0
   excel: ^4.0.6
   extension_google_sign_in_as_googleapis_auth: ^3.0.0 # ^2.0.13
   file: ^7.0.1
-  file_picker: ^11.0.2
+  file_picker: ^13.6.3
 
   flutter:
     sdk: flutter
@@ -45,27 +45,28 @@ dependencies:
       url: https://github.com/yashvyas29/flutter_beep
       ref: feature/flutter-gradle-dependencies-upgrade
 
-  flutter_image_compress: ^2.4.0
+  flutter_image_compress: ^2.5.2
 
   flutter_localizations:
     sdk: flutter
 
   # https://github.com/flutter/packages/blob/main/packages/google_sign_in/google_sign_in/MIGRATION.md
   google_sign_in: ^7.2.0 # ^6.3.0
-  googleapis: ^16.0.0
-  googleapis_auth: ^2.3.0
+  googleapis: ^19.0.0
+  googleapis_auth: ^2.4.0
 
   graphview: ^1.5.1
-  http: ^1.6.0
-  image_cropper: ^12.2.1
-  image_picker: ^1.2.1
-  intl: ^0.20.2
-  path: ^1.9.0 # 1.9.1
-  path_provider: ^2.1.5
-  provider: ^6.1.5+1
-  shared_preferences: ^2.5.5
-  sqflite: ^2.4.2
-  vector_math: ^2.2.0 #^2.3.0
+  http: ^1.7.0
+  image_cropper: ^14.1.0 # ^12.2.1
+  image_picker: ^1.2.4
+  intl: ^0.20.3
+  material_ui: ^1.14.0
+  path: ^1.9.1 # 1.9.0
+  path_provider: ^2.1.7
+  provider: ^6.1.6
+  shared_preferences: ^2.5.6
+  sqflite: ^2.4.8
+  vector_math: ^2.4.4 # ^2.2.0
   widget_zoom: ^0.0.4
   zoom_pinch_overlay: ^1.4.3
 
@@ -81,7 +82,7 @@ dependency_overrides:
   # transitive dependencies
   # archive: ^4.0.9
   # image: ^4.8.0
-  meta: ^1.18.2
+  # meta: ^1.18.2
   # win32: ^6.0.1
 
   # transitive dev_dependencies

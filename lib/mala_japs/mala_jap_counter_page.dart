@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_beep/flutter_beep.dart';
 import 'package:path/path.dart' as p;
@@ -56,26 +56,17 @@ class MyHomePage extends StatefulWidget {
   }
 
   Future<List<Mala>> _getMalasFromExcel() async {
-    FilePickerResult? result = await FilePicker.pickFiles(
+    final List<PlatformFile> files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['xlsx'],
     );
-    final file = result?.files.single;
-    if (file != null) {
-      debugPrint(file.name);
-      final fileBytes = file.bytes;
-      if (fileBytes != null) {
-        return await _restoreMalasFromExcel(fileBytes);
-      } else {
-        final filePath = file.path;
-        if (filePath != null) {
-          final file = File(filePath);
-          final fileBytes = await file.readAsBytes();
-          return await _restoreMalasFromExcel(fileBytes);
-        }
-      }
+    if (files.isEmpty) {
+      return [];
     }
-    return [];
+    final file = files.single;
+    debugPrint(file.name);
+    final fileBytes = await file.readAsBytes();
+    return await _restoreMalasFromExcel(fileBytes);
   }
 
   Future<List<Mala>> _restoreMalasFromExcel(Uint8List fileBytes) async {

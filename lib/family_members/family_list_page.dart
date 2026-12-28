@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yv_counter/common/image_file_handler.dart';
 import 'package:yv_counter/common/sqlite_db_provider.dart';
 import 'package:yv_counter/l10n/app_localizations.dart';

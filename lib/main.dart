@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yv_counter/data_model/locale_model.dart';
 import 'package:yv_counter/data_model/settings_model.dart';
 /*
@@ -42,7 +42,12 @@ class MyApp extends StatelessWidget {
       child: Consumer2<LocaleModel, SettingsModel>(
         builder: (context, localeModel, settingsModel, child) => MaterialApp(
           onGenerateTitle: (context) => AppLocalizations.of(context).title,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          // Use material_ui's delegates: MaterialApp from material_ui looks up
+          // its own MaterialLocalizations type, not flutter_localizations'.
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           locale: localeModel.locale,
           theme: ThemeData.light(),
