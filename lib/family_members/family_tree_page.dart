@@ -92,7 +92,8 @@ class _FamilyTreePageState extends State<FamilyTreePage> {
   static const borderWidth = 2.0;
   static const imageSide = 100.0;
   Map<String, dynamic> _data = {};
-  final Map<int, dynamic> _images = {};
+  final Map<int, File> _images = {};
+  bool _legacyThumbnailsCleaned = false;
   late ImageFileHandler imageFileHandler;
 
   final _graph = Graph()..isTree = true;
@@ -200,7 +201,7 @@ class _FamilyTreePageState extends State<FamilyTreePage> {
   Widget _futureBuilder() {
     return _data.isEmpty
         ? FutureBuilder(
-            future: widget.readJsonData(context),
+            future: _loadTreeData(),
             builder: (BuildContext context, AsyncSnapshot snapshot) {
               debugPrint(snapshot.connectionState.toString());
               if (snapshot.connectionState == ConnectionState.waiting) {
@@ -227,6 +228,29 @@ class _FamilyTreePageState extends State<FamilyTreePage> {
             },
           )
         : _interactiveViewer();
+  }
+
+  /// Loads the tree JSON and checks which nodes have an image (no decoding)
+  /// so nodes can be built synchronously with their final layout.
+  Future<Map<String, dynamic>> _loadTreeData() async {
+    final data = await widget.readJsonData(context);
+    final nodes = data[FamilyJsonKey.nodes] as List<dynamic>? ?? const [];
+    await Future.wait(
+      nodes.map((node) async {
+        final id = node[FamilyJsonKey.id];
+        if (id is! int || _images.containsKey(id)) return;
+        final image = await imageFileHandler.findImage(id);
+        if (image != null) {
+          _images[id] = image;
+        }
+      }),
+    );
+    if (!_legacyThumbnailsCleaned) {
+      _legacyThumbnailsCleaned = true;
+      // Thumbnails are no longer stored; remove files from older versions.
+      imageFileHandler.deleteLegacyThumbnails();
+    }
+    return data;
   }
 
   int _getNewNodeId() {
@@ -290,11 +314,16 @@ class _FamilyTreePageState extends State<FamilyTreePage> {
     return _borderedWidget(
       _clipRectWidget(
         ZoomOverlay(
-          child: Image.file(
-            image,
+          // Decoded directly at display size, so no stored thumbnail is needed.
+          child: Image(
+            image: ImageFileHandler.resizedImageProvider(
+              image,
+              _decodedImageSide(),
+            ),
             width: imageSide,
             height: imageSide,
             fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
           ),
         ),
         boxCornerRadius,
@@ -302,6 +331,11 @@ class _FamilyTreePageState extends State<FamilyTreePage> {
       boxCornerRadius,
       borderColor: borderColor,
     );
+  }
+
+  /// Physical pixel size used to decode node images, matching the screen.
+  int _decodedImageSide() {
+    return (imageSide * MediaQuery.devicePixelRatioOf(context)).ceil();
   }
 
   Widget _interactiveViewer() {
@@ -522,6 +556,15 @@ class _FamilyTreePageState extends State<FamilyTreePage> {
             )
             .then((val) {
               // debugPrint("Returned from FamilyMemberPage.\n$val");
+              final oldImage = _images[id];
+              if (oldImage != null && mounted) {
+                // Drop the cached decode so a changed image is shown.
+                ImageFileHandler.evictResizedImage(
+                  oldImage,
+                  _decodedImageSide(),
+                );
+              }
+              if (!mounted) return;
               setState(() {
                 // Refresh data to reflect edits made in member details.
                 _data = {};
@@ -549,33 +592,20 @@ class _FamilyTreePageState extends State<FamilyTreePage> {
                       ? CrossAxisAlignment.center
                       : CrossAxisAlignment.start,
                   children: [
+                    // Images are resolved in _loadTreeData(). Building
+                    // them here synchronously (no FutureBuilder) avoids a
+                    // child relayout after GraphView's first layout pass,
+                    // which makes graphview unmount all of its nodes.
                     image != null
                         ? _imageWidget(image, borderColor: cardTextColor)
-                        : FutureBuilder(
-                            future: imageFileHandler.loadThumbnail(id),
-                            builder:
-                                (BuildContext context, AsyncSnapshot snapshot) {
-                                  if (snapshot.connectionState ==
-                                          ConnectionState.done &&
-                                      snapshot.hasData) {
-                                    final image = snapshot.data!;
-                                    _images[id] = image;
-                                    return _imageWidget(
-                                      image,
-                                      borderColor: cardTextColor,
-                                    );
-                                  } else {
-                                    return _borderedWidget(
-                                      Icon(
-                                        Icons.person,
-                                        size: imageSide,
-                                        color: cardTextColor,
-                                      ),
-                                      boxCornerRadius,
-                                      borderColor: cardTextColor,
-                                    );
-                                  }
-                                },
+                        : _borderedWidget(
+                            Icon(
+                              Icons.person,
+                              size: imageSide,
+                              color: cardTextColor,
+                            ),
+                            boxCornerRadius,
+                            borderColor: cardTextColor,
                           ),
                     SizedBox(width: 8),
                     readOnly

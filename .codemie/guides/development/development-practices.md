@@ -1,7 +1,7 @@
 # Development Practices Guide
 
 **Project**: YVCounter
-**Language**: Dart 3.11.1 | **Framework**: Flutter 3.41.4
+**Language**: Dart | **Framework**: Flutter (versions: see `pubspec.yaml`)
 **Linter**: flutter_lints | **Formatter**: dart format (built-in)
 
 ---

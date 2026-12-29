@@ -1,8 +1,9 @@
 plugins {
     id("com.android.application")
-    // id("kotlin-android")
-    id("org.jetbrains.kotlin.android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // Kotlin is compiled by AGP's built-in Kotlin support (android.builtInKotlin=true),
+    // so the Kotlin Gradle Plugin is no longer applied here.
+    // id("org.jetbrains.kotlin.android")
+    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
     id("dev.flutter.flutter-gradle-plugin")
 }
 

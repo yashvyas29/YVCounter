@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:yv_counter/common/snackbar_dialog.dart';
+// Google Drive sign-in is in the home menu for now.
+// import 'package:yv_counter/common/snackbar_dialog.dart';
 import 'package:yv_counter/data_model/settings_model.dart';
 import 'package:yv_counter/l10n/app_localizations.dart';
-import 'package:yv_counter/common/google_drive.dart';
-import 'package:yv_counter/data_model/user.dart';
+
+// import 'package:yv_counter/common/google_drive.dart';
+// import 'package:yv_counter/data_model/user.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -17,9 +19,10 @@ class _SettingsPageState extends State<SettingsPage> {
   late TextEditingController _primaryController;
   late TextEditingController _secondaryController;
   late TextEditingController _japsPerMalaController;
-  User? _user;
-  late GoogleDrive _googleDrive;
-  bool _isSigningIn = false;
+  // Google Drive sign-in is in the home menu for now.
+  // User? _user;
+  // late GoogleDrive _googleDrive;
+  // bool _isSigningIn = false;
 
   @override
   void initState() {
@@ -30,6 +33,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _japsPerMalaController = TextEditingController(
       text: settings.japsPerMala.toString(),
     );
+    /*
     GoogleDrive.createFromPlatform().then((gd) {
       _googleDrive = gd;
       _googleDrive.signInSilently().then((_) async {
@@ -39,6 +43,7 @@ class _SettingsPageState extends State<SettingsPage> {
         });
       });
     });
+    */
   }
 
   @override
@@ -49,6 +54,7 @@ class _SettingsPageState extends State<SettingsPage> {
     super.dispose();
   }
 
+  /*
   Future<void> _toggleGoogleSignIn() async {
     final ctx = context;
     setState(() {
@@ -77,6 +83,7 @@ class _SettingsPageState extends State<SettingsPage> {
       }
     }
   }
+  */
 
   @override
   Widget build(BuildContext context) {
@@ -85,158 +92,168 @@ class _SettingsPageState extends State<SettingsPage> {
       appBar: AppBar(title: Text(localizations.settings)),
       body: Consumer<SettingsModel>(
         builder: (context, settings, child) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(localizations.counterLabelPrimary),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _primaryController,
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
-                    hintText: settings.primaryLabel,
-                  ),
-                  onChanged: (value) => settings.primaryLabel = value,
-                ),
-                const SizedBox(height: 16),
-                Text(localizations.counterLabelSecondary),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _secondaryController,
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
-                    hintText: settings.secondaryLabel,
-                  ),
-                  onChanged: (value) => settings.secondaryLabel = value,
-                ),
-                const SizedBox(height: 16),
-                Text(localizations.counterJapsPerMala),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _japsPerMalaController,
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
-                    hintText: settings.japsPerMala.toString(),
-                  ),
-                  keyboardType: TextInputType.number,
-                  onChanged: (value) {
-                    final parsed = int.tryParse(value);
-                    if (parsed != null) settings.japsPerMala = parsed;
-                  },
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  localizations.theme,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                DropdownButton<ThemeMode>(
-                  value: settings.themeMode,
-                  isExpanded: true,
-                  items: [
-                    DropdownMenuItem(
-                      value: ThemeMode.system,
-                      child: Text(localizations.themeSystem),
+          // SafeArea keeps the last items clear of the system navigation
+          // bar / home indicator in edge-to-edge mode.
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(localizations.counterLabelPrimary),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _primaryController,
+                    decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      hintText: settings.primaryLabel,
                     ),
-                    DropdownMenuItem(
-                      value: ThemeMode.light,
-                      child: Text(localizations.themeLight),
+                    onChanged: (value) => settings.primaryLabel = value,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(localizations.counterLabelSecondary),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _secondaryController,
+                    decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      hintText: settings.secondaryLabel,
                     ),
-                    DropdownMenuItem(
-                      value: ThemeMode.dark,
-                      child: Text(localizations.themeDark),
+                    onChanged: (value) => settings.secondaryLabel = value,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(localizations.counterJapsPerMala),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _japsPerMalaController,
+                    decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      hintText: settings.japsPerMala.toString(),
                     ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      settings.themeMode = value;
-                    }
-                  },
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  localizations.familyCardColor,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                _colorPicker(
-                  selected: settings.familyCardColor,
-                  onChanged: (color) => settings.familyCardColor = color,
-                ),
-                const SizedBox(height: 16),
-                // Preview how the chosen card color will affect text contrast.
-                Builder(
-                  builder: (context) {
-                    final selectedCard =
-                        settings.familyCardColor ?? Theme.of(context).cardColor;
-                    final computedText =
-                        ThemeData.estimateBrightnessForColor(selectedCard) ==
-                            Brightness.dark
-                        ? Colors.white
-                        : Colors.black;
-                    final previewCardColor = settings.familyCardTextSwap
-                        ? computedText
-                        : selectedCard;
-                    final previewTextColor = settings.familyCardTextSwap
-                        ? selectedCard
-                        : computedText;
-                    return Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: previewCardColor,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.black12),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              localizations.familyCardColor,
-                              style: TextStyle(color: previewTextColor),
+                    keyboardType: TextInputType.number,
+                    onChanged: (value) {
+                      final parsed = int.tryParse(value);
+                      if (parsed != null) settings.japsPerMala = parsed;
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    localizations.theme,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButton<ThemeMode>(
+                    value: settings.themeMode,
+                    isExpanded: true,
+                    items: [
+                      DropdownMenuItem(
+                        value: ThemeMode.system,
+                        child: Text(localizations.themeSystem),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.light,
+                        child: Text(localizations.themeLight),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.dark,
+                        child: Text(localizations.themeDark),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        settings.themeMode = value;
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    localizations.familyCardColor,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  _colorPicker(
+                    selected: settings.familyCardColor,
+                    onChanged: (color) => settings.familyCardColor = color,
+                  ),
+                  const SizedBox(height: 16),
+                  // Preview how the chosen card color will affect text contrast.
+                  Builder(
+                    builder: (context) {
+                      final selectedCard =
+                          settings.familyCardColor ??
+                          Theme.of(context).cardColor;
+                      final computedText =
+                          ThemeData.estimateBrightnessForColor(selectedCard) ==
+                              Brightness.dark
+                          ? Colors.white
+                          : Colors.black;
+                      final previewCardColor = settings.familyCardTextSwap
+                          ? computedText
+                          : selectedCard;
+                      final previewTextColor = settings.familyCardTextSwap
+                          ? selectedCard
+                          : computedText;
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: previewCardColor,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.black12),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                localizations.familyCardColor,
+                                style: TextStyle(color: previewTextColor),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-                SwitchListTile(
-                  title: Text(localizations.reverseCardTextColors),
-                  subtitle: Text(
-                    localizations.reverseCardTextColorsDescription,
+                        ],
+                      );
+                    },
                   ),
-                  value: settings.familyCardTextSwap,
-                  onChanged: (value) => settings.familyCardTextSwap = value,
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  localizations.signInToGoogleDrive,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                if (_user != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(localizations.signedInAs(email: _user!.email)),
+                  const SizedBox(height: 16),
+                  SwitchListTile(
+                    title: Text(localizations.reverseCardTextColors),
+                    subtitle: Text(
+                      localizations.reverseCardTextColorsDescription,
+                    ),
+                    value: settings.familyCardTextSwap,
+                    onChanged: (value) => settings.familyCardTextSwap = value,
                   ),
-                ElevatedButton(
-                  onPressed: _isSigningIn ? null : _toggleGoogleSignIn,
-                  child: Text(
-                    _user == null
-                        ? localizations.signInToGoogleDrive
-                        : AppLocalizations.of(context).signOutFromGD,
+                  // Google Drive sign-in is in the home menu for now.
+                  /*
+                  const SizedBox(height: 24),
+                  Text(
+                    localizations.signInToGoogleDrive,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'After Sign In you can backup/restore your data from the app menu.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  if (_user != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        localizations.signedInAs(email: _user!.email),
+                      ),
+                    ),
+                  ElevatedButton(
+                    onPressed: _isSigningIn ? null : _toggleGoogleSignIn,
+                    child: Text(
+                      _user == null
+                          ? localizations.signInToGoogleDrive
+                          : AppLocalizations.of(context).signOutFromGD,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    localizations.signInBackupHint,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  */
+                ],
+              ),
             ),
           );
         },

@@ -2,7 +2,7 @@
 
 **Project**: YVCounter (YVMalaJapCounter)
 **Style**: Feature-Modular with shared utilities layer
-**Language**: Dart 3.11.1 | **Framework**: Flutter 3.41.4
+**Language**: Dart | **Framework**: Flutter (versions: see `pubspec.yaml`)
 
 ---
 

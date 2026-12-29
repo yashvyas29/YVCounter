@@ -257,5 +257,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get signInBackupHint =>
+      'After signing in, you can back up or restore your data from the app menu.';
+
+  @override
   String get commonError => 'Something went wrong, please try again later.';
 }

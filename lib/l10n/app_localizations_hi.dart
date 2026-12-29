@@ -257,6 +257,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get signInBackupHint =>
+      'साइन इन करने के बाद आप ऐप मेनू से अपने डेटा का बैकअप ले सकते हैं या उसे रिस्टोर कर सकते हैं।';
+
+  @override
   String get commonError =>
       'कुछ गलत हो गया है। कृपया बाद में दोबारा प्रयास करें।';
 }

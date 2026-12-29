@@ -11,10 +11,10 @@
 
 The app uses Google Sign-In for OAuth and the Drive API to backup/restore JSON data files to the user's private `appDataFolder` (not visible in Drive UI).
 
-**Packages used:**
-- `google_sign_in: ^7.2.0`
-- `googleapis: ^16.0.0` (Drive API)
-- `extension_google_sign_in_as_googleapis_auth: ^3.0.0`
+**Packages used** (versions: see `pubspec.yaml`):
+- `google_sign_in`
+- `googleapis` (Drive API)
+- `extension_google_sign_in_as_googleapis_auth`
 
 ---
 

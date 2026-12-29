@@ -209,41 +209,48 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
+  /// Expects the progress indicator to be visible; always hides it before
+  /// showing the result so the loader never stays on screen.
   Future<void> _restoreExcelBackup() async {
     debugPrint("_restoreExcelBackup");
+    final List<Mala> malas;
     try {
-      final malas = await widget._getMalasFromExcel();
-      if (!mounted) return;
-      if (malas.isEmpty) {
-        showSnackBar(context, AppLocalizations.of(context).malaNotAvailable);
-      } else {
-        _malaList.removeWhere((mala) => malas.contains(mala));
-        malas.addAll(_malaList);
-        _malaList = malas;
-        _sharedPref.saveList(Mala.key, malas);
-        // widget._saveMalas(_malaList);
-        try {
-          final mala = malas.firstWhere(
-            (mala) => DateTimeHandler.isToday(mala.date),
-          );
-          setState(() {
-            _mala = mala;
-          });
-        } catch (error) {
-          debugPrint('No malas found for today.\n$error');
-        }
-        await showAlertDialog(
-          context,
-          AppLocalizations.of(context).excelRestoreSuccessful,
-        );
-      }
+      malas = await widget._getMalasFromExcel();
     } catch (error) {
       if (!mounted) return;
+      hideProgressIndicator(context);
       showSnackBar(
         context,
         "${AppLocalizations.of(context).restoreError}\n$error",
       );
+      return;
     }
+    if (!mounted) return;
+    hideProgressIndicator(context);
+    if (malas.isEmpty) {
+      showSnackBar(context, AppLocalizations.of(context).malaNotAvailable);
+      return;
+    }
+    _malaList.removeWhere((mala) => malas.contains(mala));
+    malas.addAll(_malaList);
+    _malaList = malas;
+    await _sharedPref.saveList(Mala.key, malas);
+    // widget._saveMalas(_malaList);
+    try {
+      final mala = malas.firstWhere(
+        (mala) => DateTimeHandler.isToday(mala.date),
+      );
+      setState(() {
+        _mala = mala;
+      });
+    } catch (error) {
+      debugPrint('No malas found for today.\n$error');
+    }
+    if (!mounted) return;
+    await showAlertDialog(
+      context,
+      AppLocalizations.of(context).excelRestoreSuccessful,
+    );
   }
 
   Future<void> _saveBackup() async {
@@ -373,6 +380,8 @@ class _MyHomePageState extends State<MyHomePage> {
               );
             },
           ),
+          // Settings and About are available from the popup menu.
+          /*
           IconButton(
             tooltip: localizations.settings,
             icon: const Icon(Icons.settings),
@@ -382,6 +391,7 @@ class _MyHomePageState extends State<MyHomePage> {
               );
             },
           ),
+          */
           /*
           IconButton(
             tooltip: 'Open My Family',
@@ -397,6 +407,7 @@ class _MyHomePageState extends State<MyHomePage> {
             },
           ),
           */
+          /*
           IconButton(
             tooltip: localizations.about,
             icon: const Icon(Icons.info_outline),
@@ -406,6 +417,7 @@ class _MyHomePageState extends State<MyHomePage> {
               );
             },
           ),
+          */
           Consumer<LocaleModel>(
             builder: (context, localeModel, child) {
               language = localeModel.locale.languageCode;
@@ -455,6 +467,14 @@ class _MyHomePageState extends State<MyHomePage> {
                         ),
                       );
                       break;
+                    case Menu.about:
+                      if (!mounted) return;
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const AboutPage(),
+                        ),
+                      );
+                      break;
                     case Menu.language:
                       if (!mounted) return;
                       showProgressIndicator(
@@ -471,9 +491,17 @@ class _MyHomePageState extends State<MyHomePage> {
                         context,
                         localizations.signInToGoogleDrive,
                       );
-                      await _googleDrive.signIn();
-                      if (!context.mounted) return;
-                      hideProgressIndicator(context);
+                      try {
+                        await _googleDrive.signIn();
+                        if (!context.mounted) return;
+                        hideProgressIndicator(context);
+                      } catch (error) {
+                        // e.g. user cancelled the Google account picker.
+                        debugPrint('Sign in failed.\n$error');
+                        if (!context.mounted) return;
+                        hideProgressIndicator(context);
+                        showSnackBar(context, error.toString());
+                      }
                       break;
                     case Menu.backup:
                       if (!mounted) return;
@@ -555,12 +583,14 @@ class _MyHomePageState extends State<MyHomePage> {
                       try {
                         await _googleDrive.deleteAppDataFolderFiles();
                         if (!context.mounted) return;
+                        hideProgressIndicator(context);
                         await showAlertDialog(
                           context,
                           localizations.gdDataDeleteSuccessful,
                         );
                       } catch (error) {
                         if (!context.mounted) return;
+                        hideProgressIndicator(context);
                         showSnackBar(
                           context,
                           "${AppLocalizations.of(context).deleteError}\n$error",
@@ -574,6 +604,8 @@ class _MyHomePageState extends State<MyHomePage> {
                         localizations.signingOutFromGD,
                       );
                       await _googleDrive.signOut();
+                      if (!context.mounted) return;
+                      hideProgressIndicator(context);
                       break;
                   }
                   final user = await _googleDrive.getUser();
@@ -582,7 +614,12 @@ class _MyHomePageState extends State<MyHomePage> {
                   });
                 },
                 itemBuilder: (context) {
-                  return [
+                  return <PopupMenuEntry<Menu>>[
+                    PopupMenuItem(
+                      value: Menu.about,
+                      child: Text(localizations.about),
+                    ),
+                    const PopupMenuDivider(),
                     PopupMenuItem(
                       value: Menu.settings,
                       child: Text(localizations.settings),
@@ -597,6 +634,7 @@ class _MyHomePageState extends State<MyHomePage> {
                         ),
                       ),
                     ),
+                    const PopupMenuDivider(),
                     PopupMenuItem(
                       value: Menu.backupExcel,
                       child: Text(localizations.backupToExcel),
@@ -605,6 +643,7 @@ class _MyHomePageState extends State<MyHomePage> {
                       value: Menu.restoreExcel,
                       child: Text(localizations.restoreFromExcel),
                     ),
+                    const PopupMenuDivider(),
                     PopupMenuItem(
                       value: Menu.backup,
                       child: Text(localizations.backupToGD),
@@ -617,15 +656,27 @@ class _MyHomePageState extends State<MyHomePage> {
                       value: Menu.delete,
                       child: Text(localizations.deleteBackupFromGD),
                     ),
+                    const PopupMenuDivider(),
                     if (_user == null)
                       PopupMenuItem(
                         value: Menu.signIn,
                         child: Text(localizations.signInToGoogleDrive),
-                      ),
-                    if (_user != null)
+                      )
+                    else
+                      // Signed-in account shown together with sign out.
                       PopupMenuItem(
                         value: Menu.signOut,
-                        child: Text(localizations.signOutFromGD),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(localizations.signOutFromGD),
+                            Text(
+                              localizations.signedInAs(email: _user!.email),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
                       ),
                   ];
                 },

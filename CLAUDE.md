@@ -11,7 +11,7 @@
 | **Check Guides First** | ANY task/prompt | ALWAYS check relevant guides BEFORE searching codebase |
 | **Testing** | User says "test", "write tests", "run tests" | ONLY then work on tests |
 | **Git Ops** | User says "commit", "push", "PR", "branch" | ONLY then do git operations |
-| **Flutter SDK** | ANY `flutter` or `dart` command | Ensure Flutter 3.41.4 is active (`flutter --version`) |
+| **Flutter SDK** | ANY `flutter` or `dart` command | Use the version pinned in `pubspec.yaml` (`environment.flutter`); check with `flutter --version` |
 | **Shell** | ANY shell command | ONLY bash/zsh syntax (macOS) |
 
 **Recovery**: If stuck → Check [Troubleshooting](#troubleshooting)
@@ -106,17 +106,20 @@ START
 
 ### Technology Stack
 
-| Component | Technology | Version |
-|-----------|------------|---------|
-| Language | Dart | 3.11.1+ |
-| Framework | Flutter | 3.41.4 |
-| State Management | Provider + ChangeNotifier | 6.1.5+ |
-| Local DB | sqflite (SQLite) | 2.4.2 |
-| Key-Value Store | shared_preferences | 2.5.5 |
-| Cloud Backup | Google Drive API | googleapis 16.0.0 |
-| Auth | Google Sign-In | 7.2.0 |
-| Localization | Flutter l10n (ARB) | built-in |
-| Linting | flutter_lints | 6.0.0 |
+Versions are defined only in `pubspec.yaml` (single source of truth; CI reads the
+Flutter version from it). Don't duplicate version numbers in docs.
+
+| Component | Technology |
+|-----------|------------|
+| Language | Dart |
+| Framework | Flutter |
+| State Management | Provider + ChangeNotifier |
+| Local DB | sqflite (SQLite) |
+| Key-Value Store | shared_preferences |
+| Cloud Backup | Google Drive API (googleapis) |
+| Auth | Google Sign-In |
+| Localization | Flutter l10n (ARB) |
+| Linting | flutter_lints |
 
 ### Project Structure
 

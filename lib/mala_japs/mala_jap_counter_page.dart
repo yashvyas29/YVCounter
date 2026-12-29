@@ -139,6 +139,7 @@ class MyHomePage extends StatefulWidget {
 // This is the type used by the popup menu below.
 enum Menu {
   settings,
+  about,
   language,
   backup,
   restore,
